@@ -325,6 +325,10 @@ else
 	download() { busybox wget -T 10 --no-check-certificate -qO - "$1"; }
 fi
 
+restore_custom_rules() {
+	sed 's/#.*//; s/\r$//; /^$/d; /^disabled|/d' $PERSISTENT_DIR/custom*.txt >> $target_hostsfile
+}
+
 adblock() {
 	illusion
 	# source processing start!
@@ -368,7 +372,7 @@ adblock() {
 	# localhost
 	printf "127.0.0.1 localhost\n::1 localhost\n" > $target_hostsfile
 	# always restore user's custom rules
-	sed 's/#.*//; /^$/d; s/\r$//; s/^disabled|//g' $PERSISTENT_DIR/custom*.txt >> $target_hostsfile
+	restore_custom_rules
 	# blacklist.txt
 	for i in $(sed 's/#.*//' $PERSISTENT_DIR/blacklist.txt ); do echo "0.0.0.0 $i" >> "$rwdir/temphosts"; done
 	# whitelist.txt
@@ -401,7 +405,7 @@ reset() {
 	# localhost
 	printf "127.0.0.1 localhost\n::1 localhost\n" > $target_hostsfile
 	# always restore user's custom rules
-	sed 's/#.*//; /^$/d; s/^disabled|//g' $PERSISTENT_DIR/custom*.txt >> $target_hostsfile
+	restore_custom_rules
         string="description=status: reset 🤐 | $(date)"
         sed -i "s/^description=.*/$string/g" $MODDIR/module.prop
         echo "[+] hosts file reset!"
@@ -466,7 +470,7 @@ quick_reset_restore () {
 		# localhost
 		printf "127.0.0.1 localhost\n::1 localhost\n" > $target_hostsfile
 		# always restore user's custom rules
-		sed 's/#.*//; /^$/d; s/^disabled|//g' $PERSISTENT_DIR/custom*.txt >> $target_hostsfile
+		restore_custom_rules
 		string="description=status: reset 🤐 | $(date)"
 		echo "[+] hosts file reset!"
 	fi
